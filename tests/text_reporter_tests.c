@@ -255,6 +255,28 @@ Ensure(TextReporter, quiet_mode_shows_F_but_still_tallies_a_skip_in_a_mixed_cont
     assert_that(output, contains_string("skipped"));      /* but the skip is still tallied */
 }
 
+/* cgreen-runner --suite with several libraries inhibits the finish message
+   for all but the last library, so they report as one suite; quiet mode
+   must honour that too and not print a summary after every library. */
+Ensure(TextReporter, quiet_mode_does_not_print_summary_when_finish_message_is_inhibited) {
+    TextReporterOptions quiet = {0};
+    quiet.quiet_mode = true;
+    quiet.inhibit_finish_suite_message = true;
+    set_reporter_options(reporter, &quiet);
+
+    reporter->start_suite(reporter, "run", 1);
+    reporter->start_suite(reporter, "a_context", 1);
+    reporter->start_test(reporter, "a_pass");
+    (*reporter->assert_true)(reporter, "file", 2, true, "");
+    send_reporter_completion_notification(reporter);
+    reporter->finish_test(reporter, "filename", line, NULL);
+    reporter->finish_suite(reporter, "filename", line);   /* context -> "." */
+    reporter->finish_suite(reporter, "filename", line);   /* top-level, inhibited */
+
+    assert_that(output, contains_string("."));
+    assert_that(output, does_not_contain_string("Completed"));
+}
+
 TestSuite *text_reporter_tests(void) {
     TestSuite *suite = create_test_suite();
     set_setup(suite, text_reporter_tests_setup);
@@ -266,6 +288,7 @@ TestSuite *text_reporter_tests(void) {
     add_test_with_context(suite, TextReporter, quiet_mode_reports_skips_in_the_summary);
     add_test_with_context(suite, TextReporter, quiet_mode_marks_a_suspended_context_with_S);
     add_test_with_context(suite, TextReporter, quiet_mode_shows_F_but_still_tallies_a_skip_in_a_mixed_context);
+    add_test_with_context(suite, TextReporter, quiet_mode_does_not_print_summary_when_finish_message_is_inhibited);
 
     set_teardown(suite, text_reporter_tests_teardown);
     return suite;

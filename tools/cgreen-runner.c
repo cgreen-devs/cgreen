@@ -354,9 +354,6 @@ int main(int argc, char **argv) {
         if (fail) any_fail = true;
     }
 
-    if (!have_xml_option() && reporter_options.quiet_mode)
-        printf("\n");
-
     free(libraries);
     free(testname);
     return any_fail?EXIT_FAILURE:EXIT_SUCCESS;

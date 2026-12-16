@@ -210,7 +210,11 @@ static void text_reporter_finish_suite(TestReporter *reporter, const char *file,
     if (have_quiet_mode(reporter)) {
         if (get_breadcrumb_depth((CgreenBreadcrumb *) reporter->breadcrumb) == 0) {
             /* Top-level: end the dot stream and print the totals summary, so that
-               failed and suspended (xEnsure) tests are visible even in quiet mode. */
+               failed and suspended (xEnsure) tests are visible even in quiet mode.
+               Unless inhibited, as for all but the last of several libraries
+               run as one suite by cgreen-runner. */
+            if (inhibit_finish_suite_message(reporter))
+                return;
             char buf[1000];
             char prepend[100];
             memo->printer("\n");
