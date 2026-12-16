@@ -51,10 +51,15 @@ if(MSVC)
   set(CMAKE_INSTALL_LIBDIR ".")
 endif(MSVC)
 
-# If OSX and using Homebrew use its install prefix
-find_program(BREW brew)
-if (BREW)
-  execute_process(COMMAND brew --prefix OUTPUT_VARIABLE CMAKE_INSTALL_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE)
+# If OSX and using Homebrew, default the install prefix to Homebrew's
+# (/opt/homebrew on arm64, /usr/local on x86_64), but never override
+# a prefix given explicitly, e.g. by a Homebrew formula
+if (APPLE AND CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+  find_program(BREW brew)
+  if (BREW)
+    execute_process(COMMAND ${BREW} --prefix OUTPUT_VARIABLE BREW_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE)
+    set(CMAKE_INSTALL_PREFIX "${BREW_PREFIX}" CACHE PATH "Install path prefix" FORCE)
+  endif()
 endif()
 
 # COMPLETION:
