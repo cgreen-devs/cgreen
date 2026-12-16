@@ -289,6 +289,37 @@ Ensure(Mocks, can_mock_full_function_call) {
     assert_that(sample_mock(666, "devil"), is_equal_to(5));
 }
 
+/* A trailing comma used to make the terminating null a 32-bit int,
+   which on x86-64 left garbage in the upper half when there were
+   enough constraints for it to be passed on the stack (issue #201) */
+Ensure(Mocks, can_have_trailing_comma_in_expect) {
+    expect(sample_mock,
+        will_return(5),
+        when(i, is_equal_to(666)),
+        when(s, is_equal_to_string("devil")),
+    );
+
+    assert_that(sample_mock(666, "devil"), is_equal_to(5));
+}
+
+Ensure(Mocks, can_have_trailing_comma_in_always_expect) {
+    always_expect(sample_mock,
+        will_return(5),
+        when(i, is_equal_to(666)),
+        when(s, is_equal_to_string("devil")),
+    );
+
+    assert_that(sample_mock(666, "devil"), is_equal_to(5));
+    assert_that(sample_mock(666, "devil"), is_equal_to(5));
+}
+
+Ensure(Mocks, can_have_trailing_comma_in_never_expect) {
+    never_expect(sample_mock,
+        when(i, is_equal_to(666)),
+        when(s, is_equal_to_string("devil")),
+    );
+}
+
 Ensure(Mocks, when_called_with_always_should_not_tally_counts) {
     always_expect(string_out,
         will_return(5),
@@ -607,6 +638,9 @@ TestSuite *mock_tests(void) {
     add_test_with_context(suite, Mocks, double_expect_sequence);
     add_test_with_context(suite, Mocks, confirming_multiple_parameters_multiple_times);
     add_test_with_context(suite, Mocks, can_mock_full_function_call);
+    add_test_with_context(suite, Mocks, can_have_trailing_comma_in_expect);
+    add_test_with_context(suite, Mocks, can_have_trailing_comma_in_always_expect);
+    add_test_with_context(suite, Mocks, can_have_trailing_comma_in_never_expect);
     add_test_with_context(suite, Mocks, when_called_with_always_should_not_tally_counts);
     add_test_with_context(suite, Mocks, can_mock_full_sequence);
     add_test_with_context(suite, Mocks, can_always_mock_full_function_call);
