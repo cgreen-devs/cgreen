@@ -191,4 +191,20 @@ install(FILES
         DESTINATION
         "${CONFIG_INSTALL_DIR}" )
 
+# ... and other build systems can use pkg-config
+# (dirs relative to ${prefix} when possible, so the file is relocatable)
+foreach(dir LIBDIR INCLUDEDIR)
+  if (IS_ABSOLUTE "${CMAKE_INSTALL_${dir}}")
+    set(PKGCONFIG_${dir} "${CMAKE_INSTALL_${dir}}")
+  else()
+    set(PKGCONFIG_${dir} "\${prefix}/${CMAKE_INSTALL_${dir}}")
+  endif()
+endforeach()
+if (CGREEN_WITH_LIBXML2)
+  set(PKGCONFIG_REQUIRES_PRIVATE "libxml-2.0")
+endif()
+configure_file(cgreen.pc.in "${PROJECT_BINARY_DIR}/cgreen.pc" @ONLY)
+install(FILES "${PROJECT_BINARY_DIR}/cgreen.pc"
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+
 #### End cgreen package configuration steps. ####

@@ -1,0 +1,13 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=@PKGCONFIG_LIBDIR@
+includedir=@PKGCONFIG_INCLUDEDIR@
+
+Name: Cgreen
+Description: Modern, readable & portable unit testing & mocking for C and C++
+URL: https://github.com/cgreen-devs/cgreen
+Version: @APPLICATION_VERSION@
+Requires.private: @PKGCONFIG_REQUIRES_PRIVATE@
+Libs: -L${libdir} -lcgreen
+Libs.private: @CMAKE_THREAD_LIBS_INIT@
+Cflags: -I${includedir}
