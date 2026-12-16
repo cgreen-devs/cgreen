@@ -82,6 +82,12 @@ There are two ways to install *Cgreen* in your system.
 The first way is to use packages provided by the *Cgreen* Team and porters for the various operating systems.
 If your system uses a package manager ('apt', 'yum', 'brew' and so on) there might be a prebuilt package that you can just install using your systems package manager.
 
+On macOS and Linux you can install *Cgreen* with https://brew.sh[Homebrew]:
+
+-----------------------------------------
+$ brew install cgreen
+-----------------------------------------
+
 If no *Cgreen* package is distributed for your system you can download a package from https://github.com/cgreen-devs/cgreen/releases[Cgreen GitHub project].
 Install it using the normal procedures for your system.
 
