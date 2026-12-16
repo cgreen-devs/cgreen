@@ -3254,6 +3254,10 @@ You can use them to conditionally check for Cgreen features introduced as declar
 Since 1.2.0 Cgreen has featured a public version variable in the loaded library, `cgreen_library_version`.
 This is mainly used by the `cgreen-runner` to present version of the loaded library, but it can also be used to check for availability of features in the same way.
 
+=== Version 1.7.2
+
+- With `--quiet` and `--suite`, `cgreen-runner` prints a single summary for several libraries instead of one after each library.
+
 === Version 1.7.1
 
 - An installed *Cgreen* now includes a `pkg-config` file, `cgreen.pc`.
