@@ -127,11 +127,13 @@ if (CGREEN_WITH_UNIT_TESTS)
   include(MacroAddTest)
   include(MacroAddValgrindTest)
   add_subdirectory(tests)
-  if (UNIX OR MSYS)
-    # reflective runner only supported on UNIX/binutils platforms
-    add_subdirectory(tools)
-  endif(UNIX OR MSYS)
 endif (CGREEN_WITH_UNIT_TESTS)
+
+if (UNIX OR MSYS)
+  # reflective runner only supported on UNIX/binutils platforms
+  # (its own tests are only built with CGREEN_WITH_UNIT_TESTS)
+  add_subdirectory(tools)
+endif(UNIX OR MSYS)
 
 # add custom 'check' target to run tests with output-on-failure
 if (CMAKE_CONFIGURATION_TYPES)
