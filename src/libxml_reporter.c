@@ -279,7 +279,18 @@ static void xml_reporter_start_test(TestReporter *reporter, const char *testname
 
     reporter_start_test(reporter, testname);
 
+    child_output_writer = NULL;
     child_output_tmpfile = tmpfile();
+    if (child_output_tmpfile == NULL) {
+        static int warned = 0;
+        if (!warned) {
+            fprintf(stderr, "cgreen: XML reporter could not create a temporary file (%s), "
+                    "test failure details will be missing from the XML output\n",
+                    strerror(errno));
+            warned = 1;
+        }
+        return;
+    }
     xmlOutputBufferPtr tmpfileBuf
         = xmlOutputBufferCreateFile(child_output_tmpfile,
                                     xmlGetCharEncodingHandler(XML_CHAR_ENCODING_UTF8));
@@ -396,6 +407,8 @@ static void xml_show_incomplete(TestReporter *reporter, const char *filename,
 
 static void insert_child_results(struct xml_suite_context *ctx) {
     char childData[4096];
+    if (child_output_tmpfile == NULL)
+        return;
     fseek(child_output_tmpfile, 0, SEEK_SET);
 
     size_t pos = 0, ret;
@@ -408,6 +421,7 @@ static void insert_child_results(struct xml_suite_context *ctx) {
     }
 
     fclose(child_output_tmpfile);
+    child_output_tmpfile = NULL;
     if (pos > 0) {
         childData[pos] = '\0';
 

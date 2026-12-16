@@ -156,7 +156,27 @@ static void xml_reporter_start_suite(TestReporter *reporter, const char *suitena
    the parent (start_test() and finish_test() are run from parent) */
 
 static char *output = NULL;
-static FILE *child_output_tmpfile;
+static FILE *child_output_tmpfile = NULL;
+
+static void open_child_output_tmpfile(void) {
+    static bool warned = false;
+
+    child_output_tmpfile = tmpfile();
+    if (child_output_tmpfile == NULL && !warned) {
+        fprintf(stderr, "cgreen: XML reporter could not create a temporary file (%s), "
+                "test failure details will be missing from the XML output\n",
+                strerror(errno));
+        warned = true;
+    }
+}
+
+static void save_child_output(void) {
+    if (child_output_tmpfile == NULL)
+        return;
+    fseek(child_output_tmpfile, 0, SEEK_SET);
+    fputs(output, child_output_tmpfile);
+    fflush(child_output_tmpfile);
+}
 
 static void xml_reporter_start_test(TestReporter *reporter, const char *testname) {
     XmlMemo *memo = (XmlMemo *)reporter->memo;
@@ -173,7 +193,7 @@ static void xml_reporter_start_test(TestReporter *reporter, const char *testname
     reporter_start_test(reporter, testname);
     output = strdup("");
 
-    child_output_tmpfile = tmpfile();
+    open_child_output_tmpfile();
 }
 
 
@@ -189,8 +209,7 @@ static void xml_show_skip(TestReporter *reporter, const char *file, int line) {
     output = concat(output, indent(reporter));
     output = concat(output, "\t<skipped />\n");
 
-    fseek(child_output_tmpfile,0,SEEK_SET);
-    fputs(output, child_output_tmpfile);
+    save_child_output();
 }
 
 static void xml_concat_escaped_message(const char *message, va_list arguments) {
@@ -240,8 +259,7 @@ static void xml_show_fail(TestReporter *reporter, const char *file, int line, co
     output = concat(output, indent(reporter));
     output = concat(output, "</failure>\n");
 
-    fseek(child_output_tmpfile,0,SEEK_SET);
-    fputs(output, child_output_tmpfile);
+    save_child_output();
 }
 
 static void xml_show_incomplete(TestReporter *reporter, const char *filename, int line, const char *message, va_list arguments) {
@@ -259,8 +277,7 @@ static void xml_show_incomplete(TestReporter *reporter, const char *filename, in
     output = concat(output, indent(reporter));
     output = concat(output, "</error>\n");
 
-    fseek(child_output_tmpfile,0,SEEK_SET);
-    fputs(output, child_output_tmpfile);
+    save_child_output();
 }
 
 
@@ -283,7 +300,11 @@ static void xml_reporter_finish_test(TestReporter *reporter, const char *filenam
         output = NULL;
     }
 
-    transfer_output_from(child_output_tmpfile, memo->printer, out);
+    if (child_output_tmpfile != NULL) {
+        transfer_output_from(child_output_tmpfile, memo->printer, out);
+        fclose(child_output_tmpfile);
+        child_output_tmpfile = NULL;
+    }
 
     memo->printer(out, indent(reporter));
     memo->printer(out, "</testcase>\n");
