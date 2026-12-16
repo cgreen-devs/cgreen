@@ -2947,13 +2947,13 @@ include::tutorial_src/custom_constraint1.c[lines=28..31]
 -----------------------------
 
 To create a custom constraint that takes an input parameter, we need to add a function that creates a constraint structure that correctly saves the value to be checked, and, for convenience, a macro.
-This time we need to dig into how *Cgreen* stores expected values and we'll also make use of *Cgreen*'s utility function `string_dup()`.
+This time we need to dig into how *Cgreen* stores expected values and we'll also need a copy of the name of the expected value, which *Cgreen* will `free()` when the constraint is destroyed.
 
 [source,c]
 -----------------------------
-include::tutorial_src/custom_constraint2.c[lines=2..4]
+include::tutorial_src/custom_constraint2.c[lines=2..3]
 
-include::tutorial_src/custom_constraint2.c[lines=9..28]
+include::tutorial_src/custom_constraint2.c[lines=8..27]
 -----------------------------
 
 This gives a custom constraint that can be used in the `assert` in the
@@ -2961,7 +2961,7 @@ same way as *Cgreen*'s built-in constraints:
 
 [source,c]
 -----------------------------
-include::tutorial_src/custom_constraint2.c[lines=31..33]
+include::tutorial_src/custom_constraint2.c[lines=30..32]
 -----------------------------
 
 The last, and definitely more complex, example is a constraint that takes two structures and compares fields in them.

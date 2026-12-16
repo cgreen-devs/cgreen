@@ -7,7 +7,7 @@
 using namespace cgreen;
 #endif
 
-#include "../src/cgreen_value_internal.h"
+#include <cgreen/internal/cgreen_value_internal.h>
 #include "../src/constraint_internal.h"
 
 static bool compare_integer_constraint(Constraint *c, int x) {

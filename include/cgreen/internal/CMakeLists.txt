@@ -12,6 +12,7 @@ set(cgreen_internal_HDRS
   function_macro.h
   stringify_token.h
   constraint_syntax_helpers_internal.h
+  cgreen_value_internal.h
 )
 
 install(

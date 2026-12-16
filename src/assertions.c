@@ -14,7 +14,7 @@
 #include <float.h>
 
 
-#include "cgreen_value_internal.h"
+#include <cgreen/internal/cgreen_value_internal.h>
 #include "constraint_internal.h"
 
 

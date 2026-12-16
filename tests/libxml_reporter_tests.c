@@ -1,7 +1,7 @@
 #include <cgreen/cgreen.h>
 #include <cgreen/breadcrumb.h>
 #include <cgreen/messaging.h>
-#include "cgreen_value_internal.h"
+#include <cgreen/internal/cgreen_value_internal.h>
 #include "constraint_internal.h"
 
 #include <stdio.h>

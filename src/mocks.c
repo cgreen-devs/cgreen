@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cgreen_value_internal.h"
+#include <cgreen/internal/cgreen_value_internal.h>
 #include "cgreen/cgreen_value.h"
 #include "parameters.h"
 #include "constraint_internal.h"

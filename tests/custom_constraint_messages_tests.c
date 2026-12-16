@@ -1,7 +1,7 @@
 #include <cgreen/cgreen.h>
 #include <cgreen/message_formatting.h>
 #include "constraint_internal.h"
-#include "cgreen_value_internal.h"
+#include <cgreen/internal/cgreen_value_internal.h>
 #include "utils.h"
 
 Describe(CustomConstraint);

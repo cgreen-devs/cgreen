@@ -1,6 +1,6 @@
 #include <cgreen/cgreen.h>
-#include "cgreen_value_internal.h"
-#include "utils.h"
+#include <cgreen/internal/cgreen_value_internal.h>
+#include <string.h>
 
 Describe(TestConstraint);
 BeforeEach(TestConstraint) {}
@@ -39,7 +39,7 @@ Constraint *create_piece_fit_in_box_constraint(intptr_t expected_value, const ch
     Constraint *constraint = create_constraint();
 
     constraint->expected_value = make_cgreen_pointer_value((void*)expected_value);
-    constraint->expected_value_name = string_dup(expected_value_name);
+    constraint->expected_value_name = strdup(expected_value_name);
     constraint->type = CGREEN_CONTENT_COMPARER_CONSTRAINT;
 
     constraint->compare = &compare_piece_and_box_size;
