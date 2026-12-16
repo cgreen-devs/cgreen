@@ -3248,6 +3248,17 @@ You can use them to conditionally check for Cgreen features introduced as declar
 Since 1.2.0 Cgreen has featured a public version variable in the loaded library, `cgreen_library_version`.
 This is mainly used by the `cgreen-runner` to present version of the loaded library, but it can also be used to check for availability of features in the same way.
 
+=== Version 1.7.1
+
+- An installed *Cgreen* now includes a `pkg-config` file, `cgreen.pc`.
+- Custom constraints can be written against an installed *Cgreen*: the header declaring `make_cgreen_integer_value()` etc. is now installed as `cgreen/internal/cgreen_value_internal.h`.
+- A trailing comma in `expect()`, `always_expect()` or `never_expect()` no longer can crash the test.
+- The XML reporter no longer crashes on suites with more tests than the limit of open files (it leaked a file per test), nor if a temporary file can't be created.
+- The libxml2 reporter no longer hangs on tests producing more than 4 kB of output.
+- `cgreen-runner` is built also when configuring with `CGREEN_WITH_UNIT_TESTS=OFF`.
+- An explicit `CMAKE_INSTALL_PREFIX` is no longer overridden by Homebrew's prefix on macOS.
+- The Windows sources compile with clang-cl.
+
 === Version 1.7.0
 
 - `will_set_contents_of_output_parameter()` (and its older name `will_set_contents_of_parameter()`) now copies the source data at the time of the `expect()` call instead of just storing a pointer to it. The source no longer has to remain valid until the mocked function is called.
