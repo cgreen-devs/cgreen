@@ -406,14 +406,24 @@ static void xml_show_incomplete(TestReporter *reporter, const char *filename,
 }
 
 static void insert_child_results(struct xml_suite_context *ctx) {
-    char childData[4096];
     if (child_output_tmpfile == NULL)
         return;
     fseek(child_output_tmpfile, 0, SEEK_SET);
 
-    size_t pos = 0, ret;
-    while (!feof(child_output_tmpfile)) {
-        ret = fread(childData+pos, 1, sizeof(childData)-pos, child_output_tmpfile);
+    /* Read all of it, growing the buffer as needed, always leaving room for the '\0' */
+    size_t size = 4096, pos = 0, ret;
+    char *childData = malloc(size);
+    while (childData != NULL && !feof(child_output_tmpfile)) {
+        if (pos == size - 1) {
+            char *larger = realloc(childData, size *= 2);
+            if (larger == NULL) {
+                free(childData);
+                childData = NULL;
+                break;
+            }
+            childData = larger;
+        }
+        ret = fread(childData+pos, 1, size-1-pos, child_output_tmpfile);
         if (ferror(child_output_tmpfile)) {
             abort();
         }
@@ -422,6 +432,8 @@ static void insert_child_results(struct xml_suite_context *ctx) {
 
     fclose(child_output_tmpfile);
     child_output_tmpfile = NULL;
+    if (childData == NULL)
+        return;
     if (pos > 0) {
         childData[pos] = '\0';
 
@@ -436,6 +448,7 @@ static void insert_child_results(struct xml_suite_context *ctx) {
 
         xmlAddChildList(ctx->curTest, childLst);
     }
+    free(childData);
 }
 
 static void xml_reporter_finish_test(TestReporter *reporter, const char *filename,
