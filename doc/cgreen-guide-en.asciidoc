@@ -2395,11 +2395,12 @@ When a single test is named it is run using `run_single_test()`.
 As described in <<tdd_with_cgreen>> this means that it is __not__ protected by `fork()`-ing it to run in its own process.
 
 The `cgreen-runner` supports selecting tests with limited pattern matching.
-Using an asterisk as a simple 'match many' symbol you can say things like
+An asterisk matches zero or more characters.
+Quote the pattern so the shell passes it to `cgreen-runner` without expanding it into filenames.
 
 --------------------
-$ cgreen-runner <library> Cgreen:*
-$ cgreen-runner <library> C*:*this*
+$ cgreen-runner first_test.so "Cgreen:*"
+$ cgreen-runner first_test.so "C*:*this*"
 --------------------
 
 
