@@ -122,6 +122,29 @@ TIP: Experienced users may tweak the build configuration by going to the build s
 TIP: The Makefile is just there for convenience, it creates the build directory and invokes *CMake* there, so that you don't have to.
 This means that experienced *CMake* users can just do as they normally do with a *CMake*-based project instead of invoking `make`.
 
+The following CMake options control which components are built.
+They can be set with `ccmake ..` in the build directory, or passed to CMake as `-DOPTION=ON` or `-DOPTION=OFF` when configuring.
+
+[cols="1,3",options="header"]
+|===
+|Option |Effect
+|`CGREEN_WITH_XML`
+|Build the simple XML reporter without external dependencies (enabled by default).
+|`CGREEN_WITH_LIBXML2`
+|Build the libxml2-based XML reporter (enabled by default if libxml2 is found; disabled when it is unavailable).
+|`CGREEN_WITH_STATIC_LIBRARY`
+|Build a static library in addition to the shared library.
+|`CGREEN_WITH_UNIT_TESTS`
+|Build Cgreen's own unit tests.
+|`CGREEN_WITH_HTML_DOCS`
+|Generate HTML documentation with Asciidoctor (disabled by default).
+|`CGREEN_WITH_PDF_DOCS`
+|Generate PDF documentation with Asciidoctor PDF (disabled by default).
+|===
+
+For example, to configure a build without the libxml2-based reporter, run `cmake -DCGREEN_WITH_LIBXML2=OFF ..` in the build directory, then build as usual.
+This leaves the independent simple XML reporter available unless `CGREEN_WITH_XML` is also disabled.
+
 The build process will create a library (on unix called `libcgreen.so`) which can be used in conjunction with the `cgreen.h` header file to compile and link your test code.
 The created library is installed in the system directories, by default in `/usr/local/lib/`.
 
